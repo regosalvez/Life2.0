@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rutina & Hábitos">
+    <link rel="apple-touch-icon" href="https://fav.farm/⚖️">
+    <title>Rutina & Hábitos - Mente, Cuerpo y Alma</title>
+    <style>
+        :root {
+            --bg-primary: #090A0F;
+            --bg-card: rgba(22, 26, 36, 0.75);
+            --bg-card-hover: rgba(30, 36, 50, 0.85);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --accent-mente: #3A86EF;
+            --accent-cuerpo: #10B981;
+            --accent-alma: #F59E0B;
+            --accent-danger: #EF4444;
+            --text-main: #F3F4F6;
+            --text-sub: #9CA3AF;
+            --text-muted: #6B7280;
+            --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(58, 134, 239, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.1) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.06) 0%, transparent 60%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            padding-bottom: 90px;
+            padding-top: env(safe-area-inset-top, 20px);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Container */
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header-title h1 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #FFF 30%, #9CA3AF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .header-title p {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+        .today-badge {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-sub);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Triad Pillars Dashboard */
+        .triad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+        .pillar-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 10px;
+            text-align: center;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        .pillar-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+        }
+        .pillar-mente::before { background: var(--accent-mente); }
+        .pillar-cuerpo::before { background: var(--accent-cuerpo); }
+        .pillar-alma::before { background: var(--accent-alma); }
+
+        .pillar-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        .pillar-name {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+        .pillar-score {
+            font-size: 20px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+        .pillar-mente .pillar-score { color: var(--accent-mente); }
+        .pillar-cuerpo .pillar-score { color: var(--accent-cuerpo); }
+        .pillar-alma .pillar-score { color: var(--accent-alma); }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-color);
+            padding: 4px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(12px);
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 0;
+            border: none;
+            background: transparent;
+            color: var(--text-sub);
+            font-size: 13.5px;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .tab-btn.active {
+            background: rgba(255, 255, 255, 0.12);
+            color: #FFF;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        /* Views Container */
+        .view-section {
+            display: none;
+        }
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Habit Tracker Cards */
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-sub);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .habit-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            backdrop-filter: blur(12px);
+            transition: transform 0.15s ease, border-color 0.2s ease;
+        }
+        .habit-card:active {
+            transform: scale(0.98);
+        }
+        .habit-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .habit-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .habit-details h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #FFF;
+        }
+        .habit-details p {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 1px;
+        }
+
+        /* Toggle & Buttons */
+        .toggle-btn {
+            width: 48px;
+            height: 28px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.25s ease;
+        }
+        .toggle-btn::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 24px;
+            height: 24px;
+            background: #FFF;
+            border-radius: 50%;
+            transition: transform 0.25s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .toggle-btn.checked {
+            background: var(--accent-cuerpo);
+        }
+        .toggle-btn.checked::after {
+            transform: translateX(20px);
+        }
+
+        /* Negative Habits Switch (Alcohol/Porno: Checked = NO / Cumplido) */
+        .toggle-btn.negative {
+            background: rgba(239, 68, 68, 0.25);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+        }
+        .toggle-btn.negative::after {
+            background: var(--accent-danger);
+        }
+        .toggle-btn.negative.safe {
+            background: rgba(16, 185, 129, 0.25);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+        .toggle-btn.negative.safe::after {
+            background: var(--accent-cuerpo);
+            transform: translateX(20px);
+        }
+
+        /* Schedule Timeline */
+        .day-selector {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+            scrollbar-width: none;
+        }
+        .day-selector::-webkit-scrollbar { display: none; }
+        .day-chip {
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .day-chip.active {
+            background: #FFF;
+            color: #090A0F;
+            border-color: #FFF;
+        }
+
+        .timeline-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .timeline-slot {
+            display: flex;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+        }
+        .timeline-slot.current-now {
+            border: 1.5px solid var(--accent-mente);
+            box-shadow: 0 0 12px rgba(58, 134, 239, 0.3);
+        }
+        .slot-time {
+            width: 85px;
+            padding: 12px 10px;
+            background: rgba(0, 0, 0, 0.25);
+            border-right: 1px solid var(--border-color);
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-sub);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        .slot-content {
+            padding: 12px 14px;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .slot-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #FFF;
+        }
+        .slot-tag {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .tag-mente { background: rgba(58, 134, 239, 0.15); color: var(--accent-mente); }
+        .tag-cuerpo { background: rgba(16, 185, 129, 0.15); color: var(--accent-cuerpo); }
+        .tag-alma { background: rgba(245, 158, 11, 0.15); color: var(--accent-alma); }
+        .tag-rutina { background: rgba(255, 255, 255, 0.1); color: var(--text-sub); }
+
+        /* Notes & Reflections */
+        .journal-textarea {
+            width: 100%;
+            height: 110px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            color: #FFF;
+            font-family: var(--font-family);
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            backdrop-filter: blur(12px);
+            margin-top: 8px;
+        }
+        .journal-textarea:focus {
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Stats & History View */
+        .stats-summary {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 16px;
+            backdrop-filter: blur(12px);
+        }
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .stats-row:last-child { border-bottom: none; }
+        .stats-label { font-size: 13px; color: var(--text-sub); }
+        .stats-value { font-size: 14px; font-weight: 700; color: #FFF; }
+
+        /* Bottom Fixed Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            background: rgba(12, 14, 20, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .nav-item.active {
+            color: #FFF;
+        }
+        .nav-item-icon {
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <h1>Triada Personal</h1>
+                <p id="current-date-text">Cargando fecha...</p>
+            </div>
+            <div class="today-badge" id="today-name">HOY</div>
+        </header>
+
+        <!-- Triad Pillars Overview -->
+        <div class="triad-grid">
+            <div class="pillar-card pillar-mente">
+                <div class="pillar-icon">🧠</div>
+                <div class="pillar-name">Mente</div>
+                <div class="pillar-score" id="score-mente">0%</div>
+            </div>
+            <div class="pillar-card pillar-cuerpo">
+                <div class="pillar-icon">⚡</div>
+                <div class="pillar-name">Cuerpo</div>
+                <div class="pillar-score" id="score-cuerpo">0%</div>
+            </div>
+            <div class="pillar-card pillar-alma">
+                <div class="pillar-icon">🛡️</div>
+                <div class="pillar-name">Alma</div>
+                <div class="pillar-score" id="score-alma">0%</div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('checkin')">Check-in Diario</button>
+            <button class="tab-btn" onclick="switchTab('horario')">Horario & Rutinas</button>
+            <button class="tab-btn" onclick="switchTab('estadisticas')">Progreso</button>
+        </div>
+
+        <!-- VIEW 1: CHECK-IN DIARIO -->
+        <div id="view-checkin" class="view-section active">
+            <div class="section-title">
+                <span>Evaluación de Hábitos</span>
+                <span style="font-size: 11px; text-transform: none; color: var(--text-muted);">Guardado automático</span>
+            </div>
+
+            <!-- CUERPO & SALUD -->
+            <div class="habit-card">
+                <div class="habit-info">
+                    <div class="habit-icon">🏋️‍♂️</div>
+                    <div class="habit-details">
+                        <h4>Cumplido Entreno</h4>
+                        <p>2 horas según plan diario</p>
+                    </div>
+                </div>
+                <div class="toggle-btn" id="check-entreno" onclick="toggleHabit('entreno', 'cuerpo')"></div>
+            </div>
+
+            <div class="habit-card">
+                <div class="habit-info">
+                    <div class="habit-icon">🥗</div>
+                    <div class="habit-details">
+                        <h4>Cumplido Dieta</h4>
+                        <p>Alimentación limpia y alineada</p>
+                    </div>
+                </div>
+                <div class="toggle-btn" id="check-dieta" onclick="toggleHabit('dieta', 'cuerpo')"></div>
+            </div>
+
+            <!-- MENTE & CRECIMIENTO -->
+            <div class="habit-card">
+                <div class="habit-info">
+                    <div class="habit-icon">✍️</div>
+                    <div class="habit-details">
+                        <h4>Cumplido Journaling</h4>
+                        <p>Escritura, reflexión o lectura</p>
+                    </div>
+                </div>
+                <div class="toggle-btn" id="check-journaling" onclick="toggleHabit('journaling', 'mente')"></div>
+            </div>
+
+            <!-- ALMA & DISCIPLINA / CONTROL -->
+            <div class="habit-card">
+                <div class="habit-info">
+                    <div class="habit-icon">🍷</div>
+                    <div class="habit-details">
+                        <h4>Sin Alcohol</h4>
+                        <p>Cero consumo en el día</p>
+                    </div>
+                </div>
+                <div class="toggle-btn negative" id="check-alcohol" onclick="toggleNegativeHabit('alcohol')"></div>
+            </div>
+
+            <div class="habit-card">
+                <div class="habit-info">
+                    <div class="habit-icon">⚔️</div>
+                    <div class="habit-details">
+                        <h4>Sin Porno</h4>
+                        <p>Dominio propio y pureza mental</p>
+                    </div>
+                </div>
+                <div class="toggle-btn negative" id="check-porno" onclick="toggleNegativeHabit('porno')"></div>
+            </div>
+
+            <div class="habit-card">
+                <div class="habit-info">
+                    <div class="habit-icon">🧴</div>
+                    <div class="habit-details">
+                        <h4>Skincare Completo</h4>
+                        <p>Mañana y Noche</p>
+                    </div>
+                </div>
+                <div class="toggle-btn" id="check-skincare" onclick="toggleHabit('skincare', 'mente')"></div>
+            </div>
+
+            <!-- JOURNALING & NOTAS -->
+            <div class="section-title" style="margin-top: 20px;">
+                <span>Reflexión / Journaling Diario</span>
+            </div>
+            <textarea class="journal-textarea" id="journal-text" placeholder="Escribe aquí tus pensamientos del día, agradecimientos o notas..." oninput="saveJournal()"></textarea>
+        </div>
+
+        <!-- VIEW 2: HORARIO Y RUTINAS -->
+        <div id="view-horario" class="view-section">
+            <div class="day-selector">
+                <div class="day-chip" id="chip-L" onclick="selectScheduleDay('L')">Lunes</div>
+                <div class="day-chip" id="chip-M" onclick="selectScheduleDay('M')">Martes (Oficina)</div>
+                <div class="day-chip" id="chip-X" onclick="selectScheduleDay('X')">Miércoles</div>
+                <div class="day-chip" id="chip-J" onclick="selectScheduleDay('J')">Jueves</div>
+                <div class="day-chip" id="chip-V" onclick="selectScheduleDay('V')">Viernes</div>
+                <div class="day-chip" id="chip-Finde" onclick="selectScheduleDay('Finde')">Finde</div>
+            </div>
+
+            <div class="timeline-container" id="timeline-list">
+                <!-- Se rellena dinámicamente con JavaScript -->
+            </div>
+        </div>
+
+        <!-- VIEW 3: ESTADÍSTICAS Y PROGRESO -->
+        <div id="view-estadisticas" class="view-section">
+            <div class="section-title">
+                <span>Rendimiento Global</span>
+            </div>
+            <div class="stats-summary">
+                <div class="stats-row">
+                    <span class="stats-label">Racha Días Disciplinados</span>
+                    <span class="stats-value" id="stat-streak">0 Días 🔥</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Consumo Alcohol Este Mes</span>
+                    <span class="stats-value" id="stat-alcohol">0 días</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Libre de Porno (Días)</span>
+                    <span class="stats-value" id="stat-porno">0 días</span>
+                </div>
+                <div class="stats-row">
+                    <span class="stats-label">Entrenamientos Cumplidos</span>
+                    <span class="stats-value" id="stat-entreno">0 / 0</span>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <span>Principios de Vida</span>
+            </div>
+            <div class="habit-card" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                <h4 style="color: var(--accent-alma);">🛡️ Alma</h4>
+                <p style="color: var(--text-sub); font-size: 13px;">Claridad espiritual, sobriedad, dominio propio y templanza diaria.</p>
+            </div>
+            <div class="habit-card" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                <h4 style="color: var(--accent-cuerpo);">⚡ Cuerpo</h4>
+                <p style="color: var(--text-sub); font-size: 13px;">Triatlón, fuerza, nutrición limpia y cuidado constante de la piel.</p>
+            </div>
+            <div class="habit-card" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                <h4 style="color: var(--accent-mente);">🧠 Mente</h4>
+                <p style="color: var(--text-sub); font-size: 13px;">Estudio constante, journaling, oración y trabajo enfocado.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('checkin')">
+            <span class="nav-item-icon">✅</span>
+            <span>Hábitos</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('horario')">
+            <span class="nav-item-icon">📅</span>
+            <span>Horario</span>
+        </div>
+        <div class="nav-item" onclick="switchTab('estadisticas')">
+            <span class="nav-item-icon">📊</span>
+            <span>Progreso</span>
+        </div>
+    </div>
+
+    <script>
+        // Schedule Data based on the attached spreadsheet image
+        const schedules = {
+            'L': [
+                { time: '06:30 - 07:00', title: 'Escribir, rezar y estirarme', tag: 'Alma', type: 'alma' },
+                { time: '07:00 - 07:30', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '07:30 - 08:00', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '08:00 - 14:00', title: 'Trabajar 💻', tag: 'Mente', type: 'mente' },
+                { time: '14:00 - 15:00', title: 'Almorzar 🥗', tag: 'Rutina', type: 'rutina' },
+                { time: '15:00 - 18:30', title: 'Trabajar 💻', tag: 'Mente', type: 'mente' },
+                { time: '18:30 - 20:30', title: 'Entrenar 🏋️‍♂️🏊‍♂️🚴‍♂️', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '20:30 - 21:30', title: 'Emaús / Adoración / Estudio 📚', tag: 'Alma', type: 'alma' },
+                { time: '21:30 - 22:00', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '22:00 - 22:30', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '22:30 - 23:30', title: 'Cena y desconexión 🍽️', tag: 'Rutina', type: 'rutina' }
+            ],
+            'M': [
+                { time: '06:30 - 07:00', title: 'Escribir, rezar y estirarme', tag: 'Alma', type: 'alma' },
+                { time: '07:00 - 07:30', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '07:30 - 08:00', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '08:00 - 09:30', title: 'Ir a la oficina (Trabajo personal)', tag: 'Mente', type: 'mente' },
+                { time: '09:30 - 14:00', title: 'Trabajar en oficina 🏢', tag: 'Mente', type: 'mente' },
+                { time: '14:00 - 15:00', title: 'Almorzar 🥗', tag: 'Rutina', type: 'rutina' },
+                { time: '15:00 - 18:30', title: 'Trabajar 🏢', tag: 'Mente', type: 'mente' },
+                { time: '18:30 - 20:00', title: 'Volver de la oficina', tag: 'Rutina', type: 'rutina' },
+                { time: '20:00 - 21:30', title: 'Entrenar 🏋️‍♂️', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '21:30 - 22:00', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '22:00 - 22:30', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '22:30 - 23:30', title: 'Cena y desconexión 🍽️', tag: 'Rutina', type: 'rutina' }
+            ],
+            'X': [
+                { time: '06:30 - 07:00', title: 'Escribir, rezar y estirarme', tag: 'Alma', type: 'alma' },
+                { time: '07:00 - 07:30', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '07:30 - 08:00', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '08:00 - 14:00', title: 'Trabajar 💻', tag: 'Mente', type: 'mente' },
+                { time: '14:00 - 15:00', title: 'Almorzar 🥗', tag: 'Rutina', type: 'rutina' },
+                { time: '15:00 - 18:30', title: 'Trabajar 💻', tag: 'Mente', type: 'mente' },
+                { time: '18:30 - 20:30', title: 'Entrenar 🏋️‍♂️🏊‍♂️🚴‍♂️', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '20:30 - 21:30', title: 'Tiempo Libre / Trabajo Personal / Estudio 📚', tag: 'Mente', type: 'mente' },
+                { time: '21:30 - 22:00', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '22:00 - 22:30', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '22:30 - 23:30', title: 'Cena y desconexión 🍽️', tag: 'Rutina', type: 'rutina' }
+            ],
+            'J': [
+                { time: '06:30 - 07:00', title: 'Escribir, rezar y estirarme', tag: 'Alma', type: 'alma' },
+                { time: '07:00 - 07:30', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '07:30 - 08:00', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '08:00 - 14:00', title: 'Trabajar 💻', tag: 'Mente', type: 'mente' },
+                { time: '14:00 - 15:00', title: 'Almorzar 🥗', tag: 'Rutina', type: 'rutina' },
+                { time: '15:00 - 18:30', title: 'Trabajar 💻', tag: 'Mente', type: 'mente' },
+                { time: '18:30 - 20:30', title: 'Entrenar 🏋️‍♂️🏊‍♂️🚴‍♂️', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '20:30 - 21:30', title: 'Tiempo Libre / Trabajo Personal 📚', tag: 'Mente', type: 'mente' },
+                { time: '21:30 - 22:00', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '22:00 - 22:30', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '22:30 - 23:30', title: 'Cena y desconexión 🍽️', tag: 'Rutina', type: 'rutina' }
+            ],
+            'V': [
+                { time: '06:30 - 07:00', title: 'Escribir, rezar y estirarme', tag: 'Alma', type: 'alma' },
+                { time: '07:00 - 07:30', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '07:30 - 08:00', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '08:00 - 14:00', title: 'Trabajar 💻', tag: 'Mente', type: 'mente' },
+                { time: '14:00 - 15:00', title: 'Almorzar 🥗', tag: 'Rutina', type: 'rutina' },
+                { time: '15:00 - 16:30', title: 'Tiempo Libre / Trabajo Personal', tag: 'Mente', type: 'mente' },
+                { time: '16:30 - 18:30', title: 'Entrenar 🏋️‍♂️🏊‍♂️', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '18:30 - 21:30', title: 'Tiempo Libre (Trabajo personal / Ocio)', tag: 'Rutina', type: 'rutina' },
+                { time: '21:30 - 22:00', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '22:00 - 22:30', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '22:30 - 23:30', title: 'Cena y desconexión 🍽️', tag: 'Rutina', type: 'rutina' }
+            ],
+            'Finde': [
+                { time: '08:30 - 09:00', title: 'Escribir, rezar y estirarme', tag: 'Alma', type: 'alma' },
+                { time: '09:00 - 09:30', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '09:30 - 10:00', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '10:00 - 12:00', title: 'Entrenar / Golf ⛳🏃‍♂️🚴‍♂️', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '12:00 - 21:30', title: 'Tiempo Libre (Trabajo Personal / Ocio)', tag: 'Rutina', type: 'rutina' },
+                { time: '21:30 - 22:00', title: 'Pasear a Buzz 🐕', tag: 'Rutina', type: 'rutina' },
+                { time: '22:00 - 22:30', title: 'Ducha y skincare 🧴', tag: 'Cuerpo', type: 'cuerpo' },
+                { time: '22:30 - 23:30', title: 'Cena y desconexión 🍽️', tag: 'Rutina', type: 'rutina' }
+            ]
+        };
+
+        const todayKey = getTodayKey();
+        let userState = {
+            entreno: false,
+            dieta: false,
+            journaling: false,
+            skincare: false,
+            alcohol: false, // false = NO consumido (cumplido)
+            porno: false,   // false = NO consumido (cumplido)
+            journal: ''
+        };
+
+        function getTodayKey() {
+            const days = ['Finde', 'L', 'M', 'X', 'J', 'V', 'Finde'];
+            return days[new Date().getDay()];
+        }
+
+        function initApp() {
+            // Setup Dates
+            const now = new Date();
+            const options = { weekday: 'long', day: 'numeric', month: 'short' };
+            document.getElementById('current-date-text').innerText = now.toLocaleDateString('es-ES', options);
+            
+            const dayNames = { 'L': 'LUNES', 'M': 'MARTES', 'X': 'MIÉRCOLES', 'J': 'JUEVES', 'V': 'VIERNES', 'Finde': 'FIN DE SEMANA' };
+            document.getElementById('today-name').innerText = dayNames[todayKey] || 'HOY';
+
+            // Load Saved Data for Today
+            const dateStr = now.toISOString().split('T')[0];
+            const saved = localStorage.getItem('routine_app_' + dateStr);
+            if (saved) {
+                userState = JSON.parse(saved);
+            }
+
+            // Render State
+            renderHabits();
+            updateScores();
+            selectScheduleDay(todayKey);
+            updateStats();
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+            document.getElementById('view-' + tabName).classList.add('active');
+            
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const navItems = document.querySelectorAll('.nav-item');
+            if (tabName === 'checkin') { tabBtns[0].classList.add('active'); navItems[0].classList.add('active'); }
+            if (tabName === 'horario') { tabBtns[1].classList.add('active'); navItems[1].classList.add('active'); }
+            if (tabName === 'estadisticas') { tabBtns[2].classList.add('active'); navItems[2].classList.add('active'); }
+        }
+
+        function toggleHabit(key, category) {
+            userState[key] = !userState[key];
+            saveState();
+            renderHabits();
+            updateScores();
+        }
+
+        function toggleNegativeHabit(key) {
+            // Reverse logic: checked means SAFE (NO consumed)
+            userState[key] = !userState[key];
+            saveState();
+            renderHabits();
+            updateScores();
+        }
+
+        function saveJournal() {
+            userState.journal = document.getElementById('journal-text').value;
+            saveState();
+        }
+
+        function saveState() {
+            const dateStr = new Date().toISOString().split('T')[0];
+            localStorage.setItem('routine_app_' + dateStr, JSON.stringify(userState));
+            updateStats();
+        }
+
+        function renderHabits() {
+            // Positives
+            ['entreno', 'dieta', 'journaling', 'skincare'].forEach(k => {
+                const el = document.getElementById('check-' + k);
+                if (userState[k]) el.classList.add('checked');
+                else el.classList.remove('checked');
+            });
+
+            // Negatives (Alcohol, Porno) -> Checked = SAFE (NO consumido)
+            ['alcohol', 'porno'].forEach(k => {
+                const el = document.getElementById('check-' + k);
+                if (userState[k]) el.classList.add('safe');
+                else el.classList.remove('safe');
+            });
+
+            document.getElementById('journal-text').value = userState.journal || '';
+        }
+
+        function updateScores() {
+            // Mente score: Journaling (50%), Skincare/Rutina (50%)
+            let menteScore = 0;
+            if (userState.journaling) menteScore += 50;
+            if (userState.skincare) menteScore += 50;
+
+            // Cuerpo score: Entreno (50%), Dieta (50%)
+            let cuerpoScore = 0;
+            if (userState.entreno) cuerpoScore += 50;
+            if (userState.dieta) cuerpoScore += 50;
+
+            // Alma score: Sin Alcohol (50%), Sin Porno (50%)
+            let almaScore = 0;
+            if (userState.alcohol) almaScore += 50; // true means safe
+            if (userState.porno) almaScore += 50;   // true means safe
+
+            document.getElementById('score-mente').innerText = menteScore + '%';
+            document.getElementById('score-cuerpo').innerText = cuerpoScore + '%';
+            document.getElementById('score-alma').innerText = almaScore + '%';
+        }
+
+        function selectScheduleDay(dayKey) {
+            document.querySelectorAll('.day-chip').forEach(el => el.classList.remove('active'));
+            const chip = document.getElementById('chip-' + dayKey);
+            if (chip) chip.classList.add('active');
+
+            const container = document.getElementById('timeline-list');
+            container.innerHTML = '';
+
+            const list = schedules[dayKey] || schedules['L'];
+            list.forEach(slot => {
+                const item = document.createElement('div');
+                item.className = 'timeline-slot';
+                item.innerHTML = `
+                    <div class="slot-time">${slot.time}</div>
+                    <div class="slot-content">
+                        <div class="slot-title">${slot.title}</div>
+                        <div class="slot-tag tag-${slot.type}">${slot.tag}</div>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function updateStats() {
+            let safeAlcoholDays = 0;
+            let safePornoDays = 0;
+            let totalEntrenos = 0;
+
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('routine_app_')) {
+                    try {
+                        const data = JSON.parse(localStorage.getItem(key));
+                        if (data.alcohol) safeAlcoholDays++;
+                        if (data.porno) safePornoDays++;
+                        if (data.entreno) totalEntrenos++;
+                    } catch(e){}
+                }
+            }
+
+            document.getElementById('stat-alcohol').innerText = safeAlcoholDays + ' días limpio';
+            document.getElementById('stat-porno').innerText = safePornoDays + ' días limpio';
+            document.getElementById('stat-entreno').innerText = totalEntrenos + ' completados';
+            document.getElementById('stat-streak').innerText = (safePornoDays > 0 ? safePornoDays : 1) + ' Días 🔥';
+        }
+
+        window.onload = initApp;
+    </script>
+</body>
+</html>
